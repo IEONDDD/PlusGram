@@ -3,7 +3,6 @@ package com.plusgram.app.patriot;
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
-import android.media.MediaPlayer;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,7 +12,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
@@ -38,7 +36,6 @@ public class PutinSupportDialog extends Dialog {
     private TextView questionText;
     private TextView noButton;
     private FrameLayout container;
-    private MediaPlayer player;
 
     public PutinSupportDialog(Context context) {
         super(context);
@@ -140,35 +137,11 @@ public class PutinSupportDialog extends Dialog {
         putinImage.setImageResource(R.drawable.putin_kind);
         questionText.setText(praise);
         noButton.setVisibility(View.GONE);
-        playSound();
         container.postDelayed(this::dismiss, 2200);
-    }
-
-    private void playSound() {
-        try {
-            player = MediaPlayer.create(getContext(), R.raw.patriot_pobeda);
-            if (player != null) {
-                player.setOnCompletionListener(mp -> releasePlayer());
-                player.start();
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-    }
-
-    private void releasePlayer() {
-        if (player != null) {
-            try {
-                player.release();
-            } catch (Exception ignored) {
-            }
-            player = null;
-        }
     }
 
     @Override
     public void dismiss() {
-        releasePlayer();
         super.dismiss();
     }
 }

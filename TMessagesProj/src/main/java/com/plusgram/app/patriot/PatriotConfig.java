@@ -13,6 +13,7 @@ public final class PatriotConfig {
     private static final String PREFS = "patriot_config";
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_DISCLAIMER = "disclaimer_accepted";
+    private static final String KEY_GREETING = "greeting_enabled";
 
     private PatriotConfig() {
     }
@@ -35,5 +36,13 @@ public final class PatriotConfig {
 
     public static void setDisclaimerAccepted(boolean value) {
         prefs().edit().putBoolean(KEY_DISCLAIMER, value).apply();
+    }
+
+    public static boolean isGreetingEnabled() {
+        return prefs().getBoolean(KEY_GREETING, true);
+    }
+
+    public static void setGreetingEnabled(boolean value) {
+        prefs().edit().putBoolean(KEY_GREETING, value).apply();
     }
 }

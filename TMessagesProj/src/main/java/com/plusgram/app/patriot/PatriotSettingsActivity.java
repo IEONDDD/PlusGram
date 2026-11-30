@@ -7,23 +7,15 @@ import android.view.ViewGroup;
 
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
-import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.RecyclerListView;
-import org.telegram.ui.ThemePreviewActivity;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
@@ -38,6 +30,7 @@ public class PatriotSettingsActivity extends BaseNekoSettingsActivity {
 
     private int modeHeaderRow;
     private int enabledRow;
+    private int greetingRow;
     private int modeDividerRow;
 
     private int actionsHeaderRow;
@@ -47,8 +40,8 @@ public class PatriotSettingsActivity extends BaseNekoSettingsActivity {
     private int actionsDividerRow;
 
     private int extrasHeaderRow;
-    private int themeRow;
     private int memePlayerRow;
+    private int fsbScanRow;
     private int extrasDividerRow;
 
     private int disclaimerRow;
@@ -64,6 +57,7 @@ public class PatriotSettingsActivity extends BaseNekoSettingsActivity {
 
         modeHeaderRow = addRow("patriotHeader");
         enabledRow = addRow("patriotEnabled");
+        greetingRow = addRow("patriotGreeting");
         modeDividerRow = addRow();
 
         actionsHeaderRow = addRow("patriotActionsHeader");
@@ -73,8 +67,8 @@ public class PatriotSettingsActivity extends BaseNekoSettingsActivity {
         actionsDividerRow = addRow();
 
         extrasHeaderRow = addRow("patriotExtrasHeader");
-        themeRow = addRow("patriotTheme");
         memePlayerRow = addRow("patriotMemes");
+        fsbScanRow = addRow("patriotFsbScan");
         extrasDividerRow = addRow();
 
         disclaimerRow = addRow("patriotDisclaimer");
@@ -120,19 +114,27 @@ public class PatriotSettingsActivity extends BaseNekoSettingsActivity {
     protected void onItemClick(View view, int position, float x, float y) {
         if (position == enabledRow) {
             onToggleClicked(view);
+        } else if (position == greetingRow) {
+            boolean target = !PatriotConfig.isGreetingEnabled();
+            PatriotConfig.setGreetingEnabled(target);
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(target);
+            }
         } else if (position == goydaRow) {
             playSound(R.raw.patriot_goyda);
-            showBulletin("ГОЙДА! ZOV!");
+            showBulletin("ГОЙДА! Охлобыстин одобряет!");
         } else if (position == pobedaRow) {
             playSound(R.raw.patriot_pobeda);
             showBulletin("Победа будет за нами!");
         } else if (position == golRow) {
             playSound(R.raw.patriot_gol);
             showBulletin("ГОООООЛ!");
-        } else if (position == themeRow) {
-            applyTricolorTheme();
         } else if (position == memePlayerRow) {
             presentFragment(new PatriotMemeActivity());
+        } else if (position == fsbScanRow) {
+            if (getContext() != null) {
+                new FsbScanDialog(getContext()).show();
+            }
         }
     }
 
@@ -210,45 +212,6 @@ public class PatriotSettingsActivity extends BaseNekoSettingsActivity {
         }
     }
 
-    private void applyTricolorTheme() {
-        try {
-            // Если активен Material You (Monet), он перекрашивает всё поверх любой темы —
-            // сначала возвращаем классический режим, иначе триколор не виден.
-            com.plusgram.app.appearance.MaterialYouController.apply(
-                    com.plusgram.app.appearance.MaterialYouController.OFF);
-            File themeFile = new File(org.telegram.messenger.ApplicationLoader.getFilesDirFixed(), "plusgram_tricolor.attheme");
-            StringBuilder sb = new StringBuilder();
-            // Триколор: синяя шапка, белый фон, красные акценты.
-            sb.append("actionBarDefault=#FF0039A6\n");
-            sb.append("actionBarDefaultTitle=#FFFFFFFF\n");
-            sb.append("actionBarDefaultIcon=#FFFFFFFF\n");
-            sb.append("actionBarDefaultSubtitle=#FFCCD9F5\n");
-            sb.append("actionBarActionModeDefault=#FFD52B1E\n");
-            sb.append("windowBackgroundWhite=#FFFFFFFF\n");
-            sb.append("windowBackgroundGray=#FFF2F5FC\n");
-            sb.append("chats_actionBackground=#FFD52B1E\n");
-            sb.append("chats_unreadCounter=#FFD52B1E\n");
-            sb.append("chats_unreadCounterText=#FFFFFFFF\n");
-            sb.append("chat_inBubble=#FFFFFFFF\n");
-            sb.append("chat_inBubbleText=#FF0A1F44\n");
-            sb.append("chat_inTimeText=#FF7A869E\n");
-            sb.append("chat_outBubble=#FFDCE6FF\n");
-            sb.append("chat_outBubbleText=#FF0A1F44\n");
-            sb.append("chat_outTimeText=#FF5C6E96\n");
-            sb.append("notificationsBadge=#FFD52B1E\n");
-            sb.append("notificationsBadgeText=#FFFFFFFF\n");
-            try (Writer writer = new OutputStreamWriter(new FileOutputStream(themeFile), StandardCharsets.UTF_8)) {
-                writer.write(sb.toString());
-            }
-            Theme.ThemeInfo themeInfo = Theme.applyThemeFile(themeFile, "Plusgram Триколор", null, false);
-            if (themeInfo != null) {
-                showBulletin("Тема «Триколор» применена");
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-    }
-
     private void onHeaderTapped() {
         long now = System.currentTimeMillis();
         if (now - lastHeaderTapTime > 2000) {
@@ -281,29 +244,31 @@ public class PatriotSettingsActivity extends BaseNekoSettingsActivity {
                     } else if (position == actionsHeaderRow) {
                         cell.setText("Патриотические действия");
                     } else if (position == extrasHeaderRow) {
-                        cell.setText("Оформление и развлечения");
+                        cell.setText("Развлечения");
                     }
                     break;
                 }
                 case TYPE_CHECK: {
                     TextCheckCell cell = (TextCheckCell) holder.itemView;
                     if (position == enabledRow) {
-                        cell.setTextAndCheck("Патриот мод", PatriotConfig.isEnabled(), false);
+                        cell.setTextAndCheck("Патриот мод", PatriotConfig.isEnabled(), true);
+                    } else if (position == greetingRow) {
+                        cell.setTextAndCheck("Гойда при запуске приложения", PatriotConfig.isGreetingEnabled(), false);
                     }
                     break;
                 }
                 case TYPE_TEXT: {
                     TextCell cell = (TextCell) holder.itemView;
                     if (position == goydaRow) {
-                        cell.setTextAndIcon("Кнопка «ГОЙДА»", R.drawable.msg_fave, true);
+                        cell.setTextAndIcon("Кнопка «ГОЙДА» (Охлобыстин)", R.drawable.msg_fave, true);
                     } else if (position == pobedaRow) {
                         cell.setTextAndIcon("«Победа будет за нами»", R.drawable.msg_notifications, true);
                     } else if (position == golRow) {
-                        cell.setTextAndIcon("«ГОООООЛ!»", R.drawable.msg_discussion, false);
-                    } else if (position == themeRow) {
-                        cell.setTextAndIcon("Тема «Триколор»", R.drawable.msg_theme, true);
+                        cell.setTextAndIcon("«ГОООООЛ!» (медведь)", R.drawable.msg_discussion, false);
                     } else if (position == memePlayerRow) {
-                        cell.setTextAndIcon("Мем-плеер ZOV", R.drawable.msg_media, false);
+                        cell.setTextAndIcon("Мем-плеер ZOV", R.drawable.msg_media, true);
+                    } else if (position == fsbScanRow) {
+                        cell.setTextAndIcon("Проверка на преданность", R.drawable.msg_secret, false);
                     }
                     cell.setImageLeft(21);
                     cell.setOffsetFromImage(71);
@@ -313,7 +278,7 @@ public class PatriotSettingsActivity extends BaseNekoSettingsActivity {
                     TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
                     if (position == disclaimerRow) {
                         cell.setText(String.format(Locale.getDefault(),
-                                "Данный мод никого не пытался оскорбить, автор сделал для развлечения. ZOV."));
+                                "Данный мод никого не пытался оскорбить, автор сделал для развлечения. ZOV — это победа."));
                     }
                     break;
                 }
@@ -330,7 +295,7 @@ public class PatriotSettingsActivity extends BaseNekoSettingsActivity {
         public int getItemViewType(int position) {
             if (position == modeHeaderRow || position == actionsHeaderRow || position == extrasHeaderRow) {
                 return TYPE_HEADER;
-            } else if (position == enabledRow) {
+            } else if (position == enabledRow || position == greetingRow) {
                 return TYPE_CHECK;
             } else if (position == disclaimerRow) {
                 return TYPE_INFO_PRIVACY;
