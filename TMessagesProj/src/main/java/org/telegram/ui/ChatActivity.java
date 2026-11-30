@@ -9811,6 +9811,7 @@ public class ChatActivity extends BaseFragment implements
         onBottomItemsVisibilityChanged();
         ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);
         Timer.finish(t);
+        com.plusgram.app.patriot.PatriotInterceptor.onChatOpened(this);
 
         return fragmentView;
     }

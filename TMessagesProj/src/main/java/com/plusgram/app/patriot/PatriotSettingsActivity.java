@@ -212,6 +212,10 @@ public class PatriotSettingsActivity extends BaseNekoSettingsActivity {
 
     private void applyTricolorTheme() {
         try {
+            // Если активен Material You (Monet), он перекрашивает всё поверх любой темы —
+            // сначала возвращаем классический режим, иначе триколор не виден.
+            com.plusgram.app.appearance.MaterialYouController.apply(
+                    com.plusgram.app.appearance.MaterialYouController.OFF);
             File themeFile = new File(org.telegram.messenger.ApplicationLoader.getFilesDirFixed(), "plusgram_tricolor.attheme");
             StringBuilder sb = new StringBuilder();
             // Триколор: синяя шапка, белый фон, красные акценты.

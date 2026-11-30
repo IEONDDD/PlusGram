@@ -5900,6 +5900,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         updateDrawerButton();
 
         ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);
+        com.plusgram.app.patriot.PatriotInterceptor.onDialogsOpened(this);
         return fragmentView;
     }
 
